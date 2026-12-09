@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemLab: Asam & Basa — Materi & Kalkulator pH/pOH</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-sub: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --acid: #ef4444;
+      --neutral: #22c55e;
+      --base: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.08), transparent 35%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Header / Hero */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-text {
+      max-width: 650px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .hero-svg {
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .sub-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .sub-box p,
+    .sub-box li {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    ul {
+      padding-left: 18px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Formula Strip */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .formula-item {
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.02rem;
+      text-align: center;
+      color: #7dd3fc;
+    }
+
+    .formula-item small {
+      display: block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Calculator Layout */
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .calc-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button.action {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-calc {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .btn-calc:hover {
+      background: #7dd3fc;
+    }
+
+    .btn-reset {
+      background: var(--bg-sub);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .metric-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .metric-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .metric-card strong {
+      font-size: 1.35rem;
+      color: #fff;
+    }
+
+    /* Beaker Visual */
+    .beaker-panel {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* pH Scale Bar */
+    .ph-scale-wrap {
+      margin-top: 22px;
+    }
+
+    .ph-bar {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .ph-cell {
+      padding: 10px 2px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      position: relative;
+      transition: transform 0.15s;
+    }
+
+    .ph-cell.active-ph {
+      outline: 3px solid #ffffff;
+      z-index: 2;
+      transform: scale(1.08);
+    }
+
+    .ph-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #0f172a;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    tr:hover td {
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .error-text {
+      color: #f87171;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="hero-text">
+        <div class="pill">⚗️ LABORATORIUM KIMIA LARUTAN • 25°C ($K_w = 1{,}0 \times 10^{-14}$)</div>
+        <h1>Asam, Basa &amp; Kalkulator pH / pOH</h1>
+        <p>Media pembelajaran interaktif konsep asam-basa, indikator kimia, dan simulasi perhitungan derajat keasaman larutan kuat maupun lemah.</p>
+      </div>
+
+      <!-- Ilustrasi Molekul & Erlenmeyer SVG -->
+      <svg class="hero-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="4 4"/>
+        <path d="M46 22H74M52 22V44L32 86C30.5 89.2 32.8 93 36.4 93H83.6C87.2 93 89.5 89.2 88 86L68 44V22" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M39 73H81L86 85C86.8 86.8 85.5 89 83.5 89H36.5C34.5 89 33.2 86.8 34 85L39 73Z" fill="#38bdf8" fill-opacity="0.35"/>
+        <circle cx="54" cy="80" r="3" fill="#e0f2fe"/>
+        <circle cx="67" cy="77" r="2.2" fill="#e0f2fe"/>
+        <circle cx="60" cy="64" r="2.5" fill="#7dd3fc"/>
+      </svg>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="kalkulator">🧪 Kalkulator &amp; Simulasi pH</button>
+      <button class="tab-btn" data-tab="materi">📘 Materi &amp; Rumus Kimia</button>
+      <button class="tab-btn" data-tab="senyawa">📊 Tabel Senyawa &amp; Indikator</button>
+    </div>
+
+    <!-- TAB 1: KALKULATOR -->
+    <div id="tab-kalkulator" class="tab-panel">
+      <div class="card">
+        <h2>🧪 Kalkulator pH, pOH &amp; Visualisasi Larutan</h2>
+
+        <div class="calc-layout">
+          <div>
+            <div class="form-grid">
+              <div>
+                <label for="calc-type">Jenis Perhitungan</label>
+                <select id="calc-type">
+                  <option value="strong-acid">Asam Kuat (M &amp; valensi a)</option>
+                  <option value="strong-base">Basa Kuat (M &amp; valensi b)</option>
+                  <option value="weak-acid">Asam Lemah (M &amp; tetapan Ka)</option>
+                  <option value="weak-base">Basa Lemah (M &amp; tetapan Kb)</option>
+                  <option value="direct-h">Langsung dari [H⁺] (M)</option>
+                  <option value="direct-oh">Langsung dari [OH⁻] (M)</option>
+                  <option value="direct-ph">Langsung dari nilai pH</option>
+                </select>
+              </div>
+
+              <div>
+                <label id="lbl-main" for="inp-main">Konsentrasi Molaritas, M (mol/L)</label>
+                <input id="inp-main" type="number" step="any" value="0.01" />
+              </div>
+
+              <div id="extra-wrap">
+                <label id="lbl-extra" for="inp-extra">Valensi Asam (a = jumlah ion H⁺)</label>
+                <input id="inp-extra" type="number" step="any" value="1" />
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button class="action btn-calc" id="btn-run" type="button">Hitung Larutan</button>
+              <button class="action btn-reset" id="btn-reset" type="button">Reset Default</button>
+            </div>
+
+            <div id="err-box" class="error-text"></div>
+
+            <div class="metrics">
+              <div class="metric-card">
+                <span>Derajat Keasaman (pH)</span>
+                <strong id="res-ph">2.00</strong>
+              </div>
+              <div class="metric-card">
+                <span>Derajat Kebasaan (pOH)</span>
+                <strong id="res-poh">12.00</strong>
+              </div>
+              <div class="metric-card">
+                <span>Konsentrasi [H⁺]</span>
+                <strong id="res-h">1.00e-2 M</strong>
+              </div>
+              <div class="metric-card">
+                <span>Konsentrasi [OH⁻]</span>
+                <strong id="res-oh">1.00e-12 M</strong>
+              </div>
+            </div>
+
+            <div class="sub-box" style="margin-top: 14px;">
+              <strong>Langkah / Rumus Digunakan:</strong>
+              <p id="res-step" style="margin-top: 4px; font-family: monospace; color: #7dd3fc;">
+                [H⁺] = M × a = 0.01 × 1 = 1.00e-2 M → pH = -log(1.00e-2) = 2.00
+              </p>
+            </div>
+          </div>
+
+          <!-- Beaker SVG Indicator -->
+          <div class="beaker-panel">
+            <h3>Simulasi Indikator Universal</h3>
+            <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Warna larutan berubah sesuai skala pH</p>
+
+            <svg width="150" height="175" viewBox="0 0 150 175" xmlns="http://www.w3.org/2000/svg">
+              <!-- Cairan -->
+              <rect id="liquid-fill" x="33" y="65" width="84" height="90" rx="8" fill="#ef4444" fill-opacity="0.82"/>
+              <!-- Gelembung ion -->
+              <circle cx="55" cy="115" r="3" fill="#ffffff" fill-opacity="0.5"/>
+              <circle cx="88" cy="132" r="4" fill="#ffffff" fill-opacity="0.4"/>
+              <circle cx="72" cy="95" r="2.5" fill="#ffffff" fill-opacity="0.5"/>
+              <!-- Dinding Gelas Kimia -->
+              <path d="M26 24H32V148C32 153.5 36.5 158 42 158H108C113.5 158 118 153.5 118 148V24H124" stroke="#cbd5e1" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <!-- Garis Skala mL -->
+              <line x1="34" y1="55" x2="48" y2="55" stroke="#e2e8f0" stroke-width="2"/>
+              <line x1="34" y1="85" x2="44" y2="85" stroke="#e2e8f0" stroke-width="2"/>
+              <line x1="34" y1="115" x2="48" y2="115" stroke="#e2e8f0" stroke-width="2"/>
+              <text x="53" y="59" fill="#e2e8f0" font-size="10" font-family="monospace">100 mL</text>
+              <text x="53" y="119" fill="#e2e8f0" font-size="10" font-family="monospace">50 mL</text>
+            </svg>
+
+            <div>
+              <span class="status-pill" id="res-badge" style="background: rgba(239,68,68,0.2); color: #fca5a5;">
+                Larutan Asam Kuat / Asam
+              </span>
+            </div>
+            <p id="res-example" style="font-size: 0.82rem; color: var(--muted); margin-top: 8px;">
+              Setara dengan: Asam lambung / HCl encer
+            </p>
+          </div>
+        </div>
+
+        <!-- Skala pH Interaktif -->
+        <div class="ph-scale-wrap">
+          <label>Spektrum Skala pH (Klik angka untuk uji cepat)</label>
+          <div class="ph-bar" id="ph-bar"></div>
+          <div class="ph-labels">
+            <span>0 • Asam Sangat Kuat</span>
+            <span>7 • Netral (H₂O)</span>
+            <span>14 • Basa Sangat Kuat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MATERI -->
+    <div id="tab-materi" class="tab-panel hidden">
+      <div class="card">
+        <h2>📘 Konsep &amp; Teori Asam–Basa</h2>
+        <div class="grid-3">
+          <div class="sub-box">
+            <h3>1. Teori Arrhenius</h3>
+            <p><strong>Asam</strong> adalah zat yang terionisasi dalam air menghasilkan ion hidrogen ($\text{H}^+$ atau $\text{H}_3\text{O}^+$).</p>
+            <p style="margin-top: 6px;"><strong>Basa</strong> adalah zat yang terionisasi dalam air menghasilkan ion hidroksida ($\text{OH}^-$).</p>
+          </div>
+          <div class="sub-box">
+            <h3>2. Teori Brønsted–Lowry</h3>
+            <p><strong>Asam</strong> bertindak sebagai donor proton ($\text{H}^+$).</p>
+            <p style="margin-top: 6px;"><strong>Basa</strong> bertindak sebagai akseptor proton ($\text{H}^+$), membentuk pasangan asam-basa konjugasi.</p>
+          </div>
+          <div class="sub-box">
+            <h3>3. Teori Lewis</h3>
+            <p><strong>Asam Lewis</strong> adalah spesi penerima pasangan elektron bebas (elektrofil).</p>
+            <p style="margin-top: 6px;"><strong>Basa Lewis</strong> adalah spesi pendonor pasangan elektron bebas (nukleofil).</p>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 22px;">📐 Kumpulan Rumus Perhitungan</h2>
+        <div class="formula-grid">
+          <div class="formula-item">
+            <small>Definisi pH &amp; pOH</small>
+            pH = -log[H⁺] &nbsp;|&nbsp; pOH = -log[OH⁻]
+          </div>
+          <div class="formula-item">
+            <small>Kesetimbangan Air (25°C)</small>
+            K<sub>w</sub> = [H⁺][OH⁻] = 10⁻¹⁴<br/>pH + pOH = 14
+          </div>
+          <div class="formula-item">
+            <small>Asam Kuat &amp; Basa Kuat</small>
+            [H⁺] = M · a &nbsp;|&nbsp; [OH⁻] = M · b
+          </div>
+          <div class="formula-item">
+            <small>Asam Lemah &amp; Basa Lemah</small>
+            [H⁺] = √(K<sub>a</sub> · M) &nbsp;|&nbsp; [OH⁻] = √(K<sub>b</sub> · M)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TABEL SENYAWA & INDIKATOR -->
+    <div id="tab-senyawa" class="tab-panel hidden">
+      <div class="card">
+        <h2>📊 Klasifikasi Senyawa Asam &amp; Basa Umum</h2>
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="sub-box">
+            <h3>Contoh Asam Kuat &amp; Lemah</h3>
+            <ul>
+              <li><strong>Asam Kuat ($\alpha = 1$):</strong> $\text{HCl}$ (asam klorida), $\text{H}_2\text{SO}_4$ (asam sulfat, $a=2$), $\text{HNO}_3$ (asam nitrat), $\text{HBr}$, $\text{HI}$, $\text{HClO}_4$.</li>
+              <li><strong>Asam Lemah ($0 &lt; \alpha &lt; 1$):</strong> $\text{CH}_3\text{COOH}$ (asam asetat, $K_a \approx 1{,}8 \times 10^{-5}$), $\text{HF}$, $\text{H}_2\text{CO}_3$, $\text{HCN}$.</li>
+            </ul>
+          </div>
+          <div class="sub-box">
+            <h3>Contoh Basa Kuat &amp; Lemah</h3>
+            <ul>
+              <li><strong>Basa Kuat ($\alpha = 1$):</strong> $\text{NaOH}$ (natrium hidroksida), $\text{KOH}$, $\text{Ca(OH)}_2$ ($b=2$), $\text{Ba(OH)}_2$ ($b=2$).</li>
+              <li><strong>Basa Lemah ($0 &lt; \alpha &lt; 1$):</strong> $\text{NH}_3$ / $\text{NH}_4\text{OH}$ (amonia, $K_b \approx 1{,}8 \times 10^{-5}$), $\text{Al(OH)}_3$, $\text{Fe(OH)}_3$.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>🎨 Trayek Perubahan Warna Indikator Kimia</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Indikator</th>
+                <th>Trayek pH</th>
+                <th>Warna Daerah Asam</th>
+                <th>Warna Daerah Basa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Metil Jingga (MO)</td>
+                <td>3,1 – 4,4</td>
+                <td>Merah</td>
+                <td>Kuning</td>
+              </tr>
+              <tr>
+                <td>Metil Merah (MM)</td>
+                <td>4,4 – 6,2</td>
+                <td>Merah</td>
+                <td>Kuning</td>
+              </tr>
+              <tr>
+                <td>Kertas Lakmus</td>
+                <td>5,5 – 8,0</td>
+                <td>Merah</td>
+                <td>Biru</td>
+              </tr>
+              <tr>
+                <td>Bromtimol Biru (BTB)</td>
+                <td>6,0 – 7,6</td>
+                <td>Kuning</td>
+                <td>Biru</td>
+              </tr>
+              <tr>
+                <td>Fenolftalein (PP)</td>
+                <td>8,3 – 10,0</td>
+                <td>Tidak Berwarna</td>
+                <td>Merah Muda / Ungu</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      ChemLab Web App • Siap diunggah langsung ke GitHub Pages sebagai <code>index.html</code>
+    </footer>
+  </div>
+
+  <script>
+    // Warna standar indikator universal pH 0 - 14
+    const phColors = [
+      "#b91c1c", "#dc2626", "#ea580c", "#f97316", "#f59e0b",
+      "#eab308", "#84cc16", "#22c55e", "#10b981", "#14b8a6",
+      "#06b6d4", "#0284c7", "#2563eb", "#4f46e5", "#6d28d9"
+    ];
+
+    const phExamples = [
+      "Asam baterai (H₂SO₄ pekat)",
+      "Asam lambung (HCl 0,1 M)",
+      "Air perasan lemon / cuka",
+      "Minuman bersoda / jus jeruk",
+      "Hujan asam / tomat",
+      "Kopi hitam / pisang",
+      "Susu segar / air liur",
+      "Air murni (H₂O netral)",
+      "Air laut / putih telur",
+      "Larutan soda kue (NaHCO₃)",
+      "Susu magnesia (Mg(OH)₂)",
+      "Larutan amonia rumah tangga",
+      "Air sabun",
+      "Pemutih pakaian (NaClO)",
+      "Pembersih saluran (NaOH 1 M)"
+    ];
+
+    // Bangun bar skala pH 0-14
+    const phBar = document.getElementById("ph-bar");
+    for (let i = 0; i <= 14; i++) {
+      const cell = document.createElement("div");
+      cell.className = "ph-cell";
+      cell.style.backgroundColor = phColors[i];
+      cell.textContent = i;
+      cell.title = `Klik untuk simulasi pH ${i}`;
+      cell.addEventListener("click", () => {
+        document.getElementById("calc-type").value = "direct-ph";
+        updateInputs();
+        document.getElementById("inp-main").value = i;
+        runCalculation();
+      });
+      phBar.appendChild(cell);
+    }
+
+    // Navigasi Tab
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+      });
+    });
+
+    const calcType = document.getElementById("calc-type");
+    const lblMain = document.getElementById("lbl-main");
+    const inpMain = document.getElementById("inp-main");
+    const extraWrap = document.getElementById("extra-wrap");
+    const lblExtra = document.getElementById("lbl-extra");
+    const inpExtra = document.getElementById("inp-extra");
+    const errBox = document.getElementById("err-box");
+
+    function updateInputs() {
+      const mode = calcType.value;
+      errBox.textContent = "";
+      extraWrap.classList.remove("hidden");
+
+      if (mode === "strong-acid") {
+        lblMain.textContent = "Konsentrasi Asam, M (mol/L)";
+        inpMain.value = "0.01";
+        lblExtra.textContent = "Valensi Asam (a = jumlah ion H⁺)";
+        inpExtra.value = "1";
+      } else if (mode === "strong-base") {
+        lblMain.textContent = "Konsentrasi Basa, M (mol/L)";
+        inpMain.value = "0.005";
+        lblExtra.textContent = "Valensi Basa (b = jumlah ion OH⁻)";
+        inpExtra.value = "2";
+      } else if (mode === "weak-acid") {
+        lblMain.textContent = "Konsentrasi Asam Lemah, M (mol/L)";
+        inpMain.value = "0.1";
+        lblExtra.textContent = "Tetapan Ionisasi Asam (Ka, misal 1.8e-5)";
+        inpExtra.value = "1.8e-5";
+      } else if (mode === "weak-base") {
+        lblMain.textContent = "Konsentrasi Basa Lemah, M (mol/L)";
+        inpMain.value = "0.1";
+        lblExtra.textContent = "Tetapan Ionisasi Basa (Kb, misal 1.8e-5)";
+        inpExtra.value = "1.8e-5";
+      } else if (mode === "direct-h") {
+        lblMain.textContent = "Konsentrasi [H⁺] (mol/L)";
+        inpMain.value = "1e-4";
+        extraWrap.classList.add("hidden");
+      } else if (mode === "direct-oh") {
+        lblMain.textContent = "Konsentrasi [OH⁻] (mol/L)";
+        inpMain.value = "1e-3";
+        extraWrap.classList.add("hidden");
+      } else if (mode === "direct-ph") {
+        lblMain.textContent = "Nilai pH (0 – 14)";
+        inpMain.value = "7";
+        extraWrap.classList.add("hidden");
+      }
+    }
+
+    function fmtSci(n) {
+      if (!isFinite(n) || n <= 0) return "-";
+      return n.toExponential(2) + " M";
+    }
+
+    function runCalculation() {
+      errBox.textContent = "";
+      const mode = calcType.value;
+      const mVal = parseFloat(inpMain.value);
+      const eVal = parseFloat(inpExtra.value);
+
+      if (isNaN(mVal)) {
+        errBox.textContent = "Masukkan angka yang valid.";
+        return;
+      }
+
+      let h, oh, pH, pOH, stepText;
+
+      if (mode === "strong-acid") {
+        if (mVal <= 0 || isNaN(eVal) || eVal <= 0) {
+          errBox.textContent = "Konsentrasi M dan valensi a harus lebih dari 0.";
+          return;
+        }
+        h = mVal * eVal;
+        pH = -Math.log10(h);
+        pOH = 14 - pH;
+        oh = Math.pow(10, -pOH);
+        stepText = `[H⁺] = M × a = ${mVal} × ${eVal} = ${h.toExponential(2)} M → pH = ${pH.toFixed(2)}`;
+      } else if (mode === "strong-base") {
+        if (mVal <= 0 || isNaN(eVal) || eVal <= 0) {
+          errBox.textContent = "Konsentrasi M dan valensi b harus lebih dari 0.";
+          return;
+        }
+        oh = mVal * eVal;
+        pOH = -Math.log10(oh);
+        pH = 14 - pOH;
+        h = Math.pow(10, -pH);
+        stepText = `[OH⁻] = M × b = ${mVal} × ${eVal} = ${oh.toExponential(2)} M → pOH = ${pOH.toFixed(2)} → pH = 14 - ${pOH.toFixed(2)} = ${pH.toFixed(2)}`;
+      } else if (mode === "weak-acid") {
+        if (mVal <= 0 || isNaN(eVal) || eVal <= 0) {
+          errBox.textContent = "Konsentrasi M dan nilai Ka harus lebih dari 0.";
+          return;
+        }
+        h = Math.sqrt(eVal * mVal);
+        pH = -Math.log10(h);
+        pOH = 14 - pH;
+        oh = Math.pow(10, -pOH);
+        stepText = `[H⁺] = √(Ka × M) = √(${eVal.toExponential(2)} × ${mVal}) = ${h.toExponential(2)} M → pH = ${pH.toFixed(2)}`;
+      } else if (mode === "weak-base") {
+        if (mVal <= 0 || isNaN(eVal) || eVal <= 0) {
+          errBox.textContent = "Konsentrasi M dan nilai Kb harus lebih dari 0.";
+          return;
+        }
+        oh = Math.sqrt(eVal * mVal);
+        pOH = -Math.log10(oh);
+        pH = 14 - pOH;
+        h = Math.pow(10, -pH);
+        stepText = `[OH⁻] = √(Kb × M) = √(${eVal.toExponential(2)} × ${mVal}) = ${oh.toExponential(2)} M → pOH = ${pOH.toFixed(2)} → pH = ${pH.toFixed(2)}`;
+      } else if (mode === "direct-h") {
+        if (mVal <= 0) {
+          errBox.textContent = "Konsentrasi [H⁺] harus lebih dari 0.";
+          return;
+        }
+        h = mVal;
+        pH = -Math.log10(h);
+        pOH = 14 - pH;
+        oh = Math.pow(10, -pOH);
+        stepText = `pH = -log([H⁺]) = -log(${h.toExponential(2)}) = ${pH.toFixed(2)}`;
+      } else if (mode === "direct-oh") {
+        if (mVal <= 0) {
+          errBox.textContent = "Konsentrasi [OH⁻] harus lebih dari 0.";
+          return;
+        }
+        oh = mVal;
+        pOH = -Math.log10(oh);
+        pH = 14 - pOH;
+        h = Math.pow(10, -pH);
+        stepText = `pOH = -log([OH⁻]) = -log(${oh.toExponential(2)}) = ${pOH.toFixed(2)} → pH = 14 - ${pOH.toFixed(2)} = ${pH.toFixed(2)}`;
+      } else if (mode === "direct-ph") {
+        if (mVal < 0 || mVal > 14) {
+          errBox.textContent = "Nilai pH standar berada di antara 0 sampai 14.";
+          return;
+        }
+        pH = mVal;
+        pOH = 14 - pH;
+        h = Math.pow(10, -pH);
+        oh = Math.pow(10, -pOH);
+        stepText = `pOH = 14 - ${pH.toFixed(2)} = ${pOH.toFixed(2)} → [H⁺] = 10^(-${pH.toFixed(2)}) = ${h.toExponential(2)} M`;
+      }
+
+      document.getElementById("res-ph").textContent = pH.toFixed(2);
+      document.getElementById("res-poh").textContent = pOH.toFixed(2);
+      document.getElementById("res-h").textContent = fmtSci(h);
+      document.getElementById("res-oh").textContent = fmtSci(oh);
+      document.getElementById("res-step").textContent = stepText;
+
+      // Update warna beaker & skala pH
+      const clampedIdx = Math.max(0, Math.min(14, Math.round(pH)));
+      const activeColor = phColors[clampedIdx];
+      document.getElementById("liquid-fill").setAttribute("fill", activeColor);
+      document.getElementById("res-example").textContent = `Setara dengan: ${phExamples[clampedIdx]}`;
+
+      const badge = document.getElementById("res-badge");
+      if (Math.abs(pH - 7) < 0.05) {
+        badge.textContent = "Sifat Larutan: NETRAL";
+        badge.style.background = "rgba(34, 197, 94, 0.2)";
+        badge.style.color = "#86efac";
+      } else if (pH < 7) {
+        badge.textContent = "Sifat Larutan: ASAM";
+        badge.style.background = "rgba(239, 68, 68, 0.2)";
+        badge.style.color = "#fca5a5";
+      } else {
+        badge.textContent = "Sifat Larutan: BASA";
+        badge.style.background = "rgba(99, 102, 241, 0.25)";
+        badge.style.color = "#c7d2fe";
+      }
+
+      document.querySelectorAll(".ph-cell").forEach((cell, idx) => {
+        cell.classList.toggle("active-ph", idx === clampedIdx);
+      });
+    }
+
+    calcType.addEventListener("change", () => {
+      updateInputs();
+      runCalculation();
+    });
+    document.getElementById("btn-run").addEventListener("click", runCalculation);
+    inpMain.addEventListener("input", runCalculation);
+    inpExtra.addEventListener("input", runCalculation);
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      calcType.value = "strong-acid";
+      updateInputs();
+      runCalculation();
+    });
+
+    updateInputs();
+    runCalculation();
+  </script>
+</body>
+</html>
